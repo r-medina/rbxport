@@ -9,9 +9,13 @@
   gap: 16px;
   height: var(--s-status-bar-h);
   padding: 0 var(--s-status-inset-right) 0 12px;
-  background: var(--c-black);
+  background: var(--coh-primary);
+  border-top: 1px solid var(--coh-border-subtle);
+  font-family: var(--coh-font-mono);
   font-size: var(--f-size-status);
-  font-weight: 700;
+  font-weight: 400;
+  font-feature-settings: "liga" 0;
+  font-variant-numeric: tabular-nums;
   color: var(--c-status-text);
 }
 .logo { flex: none; color: var(--c-text); white-space: nowrap; }

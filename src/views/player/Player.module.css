@@ -103,7 +103,7 @@
 .square:hover:not(:disabled) { background: var(--c-raised); }
 /* Pressed: lit the way a pressed pad is, so a click is seen to land. */
 .jump:active:not(:disabled),
-.jump[data-pressed]:not(:disabled) { background: var(--c-pad-active); }
+.jump[data-pressed]:not(:disabled) { background: var(--c-pad-active); color: var(--coh-accent-ink); }
 .square:disabled { color: var(--c-icon-off); }
 
 /* The beat-jump size, a dropdown in rekordbox. */
@@ -623,23 +623,23 @@
 .zoom button {
   width: 20px;
   height: 20px;
-  border: 1.5px solid var(--c-icon-off);
+  border: 1.5px solid var(--coh-wave-ink-dim);
   border-radius: 50%;
   background: none;
-  color: var(--c-icon-off);
+  color: var(--coh-wave-ink-dim);
   font-size: var(--f-size-sm);
   line-height: 1;
   cursor: default;
   padding: 0;
 }
-.zoom button:hover { color: var(--c-icon-on); border-color: var(--c-icon-on); }
+.zoom button:hover { color: var(--coh-wave-ink); border-color: var(--coh-wave-ink); }
 .zoom button.rst {
   width: auto;
   height: auto;
   border: 0;
   border-radius: 0;
   font-size: var(--f-size-xs);
-  color: var(--c-icon-off);
+  color: var(--coh-wave-ink-dim);
 }
 
 .detail {
@@ -649,6 +649,7 @@
   min-height: 0;
   overflow: hidden;
   cursor: pointer;
+  background: var(--coh-wave-bg);
 }
 .detail canvas { width: 100%; height: 100%; display: block; }
 
@@ -683,6 +684,8 @@
 /* Red while the deck has the keyboard, so it is obvious which of the two
    things the arrow keys are about to move. */
 .player[data-armed] .playhead { background: var(--c-playhead-armed); }
+.detail > .playhead { background: var(--coh-wave-ink); }
+.player[data-armed] .detail > .playhead { background: var(--coh-wave-accent); }
 
 /* The overview's head runs the band's full height, from its top through the
    position bar to its bottom, two device pixels wide (the frame loop writes
@@ -861,7 +864,7 @@
   translate: -100% 0;
   will-change: transform;
   padding: 3px 8px;
-  background: var(--c-black);
+  background: var(--coh-wave-bg);
   /* Its own size, measured: it was borrowing the track title's 17px, which is
      three points bigger than the capture's. */
   font-size: var(--f-size-bars);
@@ -1082,7 +1085,7 @@
   height: 20px;
   border: 1px solid var(--c-outline);
   border-radius: 2px;
-  background: #222;
+  background: var(--c-deck-button);
   color: var(--c-text);
   font-size: var(--f-size-xs);
   font-weight: 700;
@@ -1091,9 +1094,9 @@
   flex: none;
   align-self: center;
 }
-.chip[data-on] { border-color: var(--c-pad-active); background: var(--c-pad-active); color: var(--c-icon-on); }
+.chip[data-on] { border-color: var(--c-pad-active); background: var(--c-pad-active); color: var(--coh-accent-ink); }
 .chip:hover:not(:disabled) { background: #383838; border-color: #969696; color: #fff; }
-.chip[data-on]:hover:not(:disabled) { background: #4a82ed; border-color: #4a82ed; }
+.chip[data-on]:hover:not(:disabled) { background: var(--coh-accent-hover); border-color: var(--coh-accent-hover); color: var(--coh-accent-ink); }
 
 /* The beat count is the auto loop's button: a press loops that many beats
    from the head, and lit it is the loop that is playing. IN and RELOOP light
@@ -1107,7 +1110,7 @@ button.pageNumber {
 }
 button.pageNumber:disabled { color: var(--c-icon-off); }
 .pageNumber[data-on],
-.memoryLabel[data-on] { background: var(--c-pad-active); color: var(--c-icon-on); }
+.memoryLabel[data-on] { background: var(--c-pad-active); color: var(--coh-accent-ink); }
 
 .pageNumber {
   min-width: 70px;
@@ -1290,7 +1293,7 @@ button.cueDelete:disabled { color: var(--c-icon-off); }
 .sideTab[data-on] {
   background: var(--c-tab-active);
   border-color: var(--c-tab-active);
-  color: var(--c-icon-on);
+  color: var(--coh-accent-ink);
 }
 
 
@@ -1356,6 +1359,10 @@ button.cueDelete:disabled { color: var(--c-icon-off); }
 .tempoRamp {
   bottom: var(--s-detail-tempo-bottom);
   pointer-events: none;
+}
+.detail .cueTempo,
+.detail .tempoRamp > span:not(.tempoRampArrow) {
+  background: var(--coh-wave-bg);
 }
 .tempoRamp {
   position: absolute;

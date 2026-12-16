@@ -9,6 +9,21 @@
 /** A rendered preview, cached as a bitmap so scrolling is a `drawImage`. */
 import theme from "@/styles/theme";
 import { memoryCueListColour, memoryCueMarkerColour } from "@/lib/memoryCueColours";
+import {
+  mapRgbThemeColour,
+  rgbWavePalette,
+  shapeAmplitude,
+  threeBandPalette,
+  type RgbThemeId,
+  type ThreeBandThemeId,
+  type WaveShapeId,
+} from "./waveformThemes";
+
+export interface WaveThemeSelection {
+  threeBand?: ThreeBandThemeId;
+  rgb?: RgbThemeId;
+  shape?: WaveShapeId;
+}
 
 export interface RenderedWaveform {
   bitmap: ImageBitmap | HTMLCanvasElement;
@@ -89,11 +104,6 @@ function rgbTuple(hex: string): readonly [number, number, number] {
 }
 
 const LOW = rgbTuple(theme.color.waveLow.value);
-const MID = rgbTuple(theme.color.waveMid.value);
-const HIGH = rgbTuple(theme.color.waveHigh.value);
-const LOW_MID = rgbTuple(theme.color.waveLowMid.value);
-const LOW_HIGH = rgbTuple(theme.color.waveLowHigh.value);
-const MID_HIGH = rgbTuple(theme.color.waveMidHigh.value);
 const ALL = rgbTuple(theme.color.waveAll.value);
 
 /** The bit each band sets in a combination. */
@@ -102,10 +112,11 @@ export const BAND_MID = 2;
 export const BAND_HIGH = 4;
 
 /** The colour rekordbox paints where this combination of bands reaches. */
-export function bandColour(combination: number): string {
+export function bandColour(combination: number, themeId: ThreeBandThemeId = "classic"): string {
+  const p = threeBandPalette(themeId);
   const c = [
-    LOW, LOW, MID, LOW_MID, HIGH, LOW_HIGH, MID_HIGH, ALL,
-  ][combination & 7] ?? LOW;
+    p.low, p.low, p.mid, p.lowMid, p.high, p.lowHigh, p.midHigh, p.all,
+  ][combination & 7] ?? p.low;
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
@@ -115,8 +126,12 @@ export function bandColour(combination: number): string {
  * slabs, and any caller that wants "how bright is this column" as a colour.
  * The same palette for the overview and the detail.
  */
-export function bandStops(_band: WaveBand = "overview"): readonly (readonly number[])[] {
-  return [LOW, MID, ALL];
+export function bandStops(
+  _band: WaveBand = "overview",
+  themeId: ThreeBandThemeId = "classic",
+): readonly (readonly number[])[] {
+  const p = threeBandPalette(themeId);
+  return [p.low, p.mid, p.all];
 }
 
 /** Colour at `t` (0..1) along a ramp through every stop in turn. */
@@ -200,12 +215,16 @@ export function drawBands(
    * above and 2pt below.
    */
   inset: { top: number; bottom: number } = { top: 0, bottom: 0 },
+  themeId: ThreeBandThemeId = "classic",
+  shape: WaveShapeId = "full",
 ): void {
   ctx.clearRect(0, 0, width, height);
   const columns = Math.floor(data.length / 3);
   if (columns === 0 || width <= 0 || height <= 0) return;
 
-  const stops = bandStops(band);
+  const stops = bandStops(band, themeId);
+  const isDetail = band === "detail";
+  const bandShape: WaveShapeId = isDetail ? shape : "full";
   // The band the waveform actually draws into. Clamped so a large inset on a
   // short strip leaves something rather than inverting it.
   const top = Math.max(0, Math.min(inset.top, height / 2 - 1));
@@ -258,7 +277,7 @@ export function drawBands(
     // signal. Draw its reference line here, inside the data span only; the
     // caller has already clipped that span at the file's start and end.
     if (low === 0 && mid === 0 && high === 0) {
-      ctx.fillStyle = bandColour(BAND_LOW | BAND_HIGH);
+      ctx.fillStyle = bandColour(BAND_LOW | BAND_HIGH, themeId);
       ctx.fillRect(x, half ? floor - 1 : centre, 1, 1);
       continue;
     }
@@ -267,8 +286,8 @@ export function drawBands(
       // From the baseline, reaching the whole band at full scale as the
       // centred waveform reaches half of it each way; each stretch of the
       // column in the colour of the bands that reach it.
-      for (const [reach, combination] of segments(low, mid, high, usable)) {
-        ctx.fillStyle = bandColour(combination);
+      for (const [reach, combination] of segments(low, mid, high, usable, bandShape, isDetail)) {
+        ctx.fillStyle = bandColour(combination, themeId);
         ctx.fillRect(x, floor - reach, 1, reach);
       }
       continue;
@@ -276,6 +295,7 @@ export function drawBands(
 
     if (half) {
       // Stacked from the bottom: blue, then amber on it, then near-white.
+      // 3-Band previews already have clean dynamic range at full scale.
       let base = floor;
       for (const [value, colour, scale] of bands) {
         if (value === 0) continue;
@@ -291,8 +311,8 @@ export function drawBands(
     // Centred: the furthest-reaching band's stretch first, as the outer
     // envelope, then each nearer stretch over it in the colour of every band
     // that reaches that far, the core last.
-    for (const [reach, combination] of segments(low, mid, high, usable / 2)) {
-      ctx.fillStyle = bandColour(combination);
+    for (const [reach, combination] of segments(low, mid, high, usable / 2, bandShape, isDetail)) {
+      ctx.fillStyle = bandColour(combination, themeId);
       ctx.fillRect(x, centre - reach, 1, reach * 2);
     }
   }
@@ -305,9 +325,16 @@ export function drawBands(
  * colour of exactly the bands that reach it. Bands with the same reach
  * share a stretch; a silent band has none.
  */
-export function segments(low: number, mid: number, high: number, full: number): [number, number][] {
+export function segments(
+  low: number,
+  mid: number,
+  high: number,
+  full: number,
+  shape: WaveShapeId = "full",
+  detail = false,
+): [number, number][] {
   const reachOf = (value: number) =>
-    value === 0 ? 0 : Math.max(0.5, (Math.min(value, BAND_FULL_SCALE) / BAND_FULL_SCALE) * full);
+    value === 0 ? 0 : Math.max(0.5, shapeAmplitude(Math.min(value, BAND_FULL_SCALE) / BAND_FULL_SCALE, shape, detail) * full);
   const reaches: [number, number][] = [
     [reachOf(low), BAND_LOW],
     [reachOf(mid), BAND_MID],
@@ -356,10 +383,10 @@ function monoColumn(data: Uint8Array, at: number): Column {
  * sine sweep found (bytes 3, 4 and 5 the bottom, middle and top of the
  * range), so bass is red. Bytes 1 and 2 are not read [UNKNOWN].
  */
-function colourColumn(data: Uint8Array, at: number): Column {
+function colourColumn(data: Uint8Array, at: number, rgbTheme: RgbThemeId): Column {
   return {
     height: (data[at] ?? 0) / 127,
-    colour: rgbOf(data[at + 3] ?? 0, data[at + 4] ?? 0, data[at + 5] ?? 0),
+    colour: rgbOf(data[at + 3] ?? 0, data[at + 4] ?? 0, data[at + 5] ?? 0, rgbTheme),
   };
 }
 
@@ -369,11 +396,11 @@ function colourColumn(data: Uint8Array, at: number): Column {
  * channels track the low, mid and high bands as `PWV4`'s do [OBS 7.2.11,
  * issue #158].
  */
-function colourDetailColumn(data: Uint8Array, at: number): Column {
+function colourDetailColumn(data: Uint8Array, at: number, rgbTheme: RgbThemeId): Column {
   const word = ((data[at] ?? 0) << 8) | (data[at + 1] ?? 0);
   return {
     height: ((word >> 2) & 0x1f) / 0x1f,
-    colour: rgbOf((word >> 13) & 7, (word >> 10) & 7, (word >> 7) & 7),
+    colour: rgbOf((word >> 13) & 7, (word >> 10) & 7, (word >> 7) & 7, rgbTheme),
   };
 }
 
@@ -383,11 +410,14 @@ function colourDetailColumn(data: Uint8Array, at: number): Column {
  * quiet column is as saturated as a loud one and only its height differs —
  * which is how the CDJ's own drawing of these bytes reads.
  */
-function rgbOf(r: number, g: number, b: number): string {
-  const peak = Math.max(r, g, b);
-  if (peak === 0) return "rgb(0,0,0)";
-  const scale = 255 / peak;
-  return `rgb(${Math.round(r * scale)},${Math.round(g * scale)},${Math.round(b * scale)})`;
+function rgbOf(r: number, g: number, b: number, rgbTheme: RgbThemeId = "classic"): string {
+  if (rgbTheme === "classic") {
+    const peak = Math.max(r, g, b);
+    if (peak === 0) return "rgb(0,0,0)";
+    const scale = 255 / peak;
+    return `rgb(${Math.round(r * scale)},${Math.round(g * scale)},${Math.round(b * scale)})`;
+  }
+  return mapRgbThemeColour(r, g, b, rgbTheme);
 }
 
 /**
@@ -405,12 +435,20 @@ export function drawColumns(
   detail: boolean,
   half: HalfWaveform = false,
   inset: { top: number; bottom: number } = { top: 0, bottom: 0 },
+  waveTheme?: WaveThemeSelection,
 ): void {
   ctx.clearRect(0, 0, width, height);
   const stride = strideOf(palette, detail);
   const columns = Math.floor(data.length / stride);
   if (columns === 0 || width <= 0 || height <= 0) return;
-  const read = palette === "blue" ? monoColumn : detail ? colourDetailColumn : colourColumn;
+  const rgbTheme = waveTheme?.rgb ?? "classic";
+  const threeBand = waveTheme?.threeBand ?? "classic";
+  const read =
+    palette === "blue"
+      ? (buf: Uint8Array, at: number) => monoColumn(buf, at)
+      : detail
+        ? (buf: Uint8Array, at: number) => colourDetailColumn(buf, at, rgbTheme)
+        : (buf: Uint8Array, at: number) => colourColumn(buf, at, rgbTheme);
 
   const top = Math.max(0, Math.min(inset.top, height / 2 - 1));
   const bottom = Math.max(0, Math.min(inset.bottom, height / 2 - 1));
@@ -422,24 +460,67 @@ export function drawColumns(
   for (let x = 0; x < width; x++) {
     let peak: Column | null = null;
     const first = Math.floor(x * step);
-    const last = Math.max(first + 1, Math.floor((x + 1) * step));
-    for (let i = first; i < last && i < columns; i++) {
-      const column = read(data, i * stride);
-      if (!peak || column.height > peak.height) peak = column;
+    if (step < 1 && detail) {
+      const next = Math.min(first + 1, columns - 1);
+      const frac = x * step - first;
+      const smooth = frac * frac * (3 - 2 * frac);
+      if (palette === "blue") {
+        const aByte = data[first * stride] ?? 0;
+        const bByte = data[next * stride] ?? aByte;
+        const aH = (aByte & HEIGHT_MASK) / HEIGHT_MASK;
+        const bH = (bByte & HEIGHT_MASK) / HEIGHT_MASK;
+        const sharp = (aH === 0 && bH > 0) || (bH - aH >= 0.25 && bH >= aH * 2);
+        const h = sharp ? aH : aH + (bH - aH) * smooth;
+        const aW = (aByte >> WHITENESS_SHIFT) / 7;
+        const bW = (bByte >> WHITENESS_SHIFT) / 7;
+        const w = sharp ? aW : aW + (bW - aW) * smooth;
+        peak = { height: h, colour: ramp([LOW, ALL], w) };
+      } else {
+        const aAt = first * stride;
+        const bAt = next * stride;
+        const aWord = ((data[aAt] ?? 0) << 8) | (data[aAt + 1] ?? 0);
+        const bWord = ((data[bAt] ?? 0) << 8) | (data[bAt + 1] ?? 0);
+        const aH = ((aWord >> 2) & 0x1f) / 0x1f;
+        const bH = ((bWord >> 2) & 0x1f) / 0x1f;
+        const sharp = (aH === 0 && bH > 0) || (bH - aH >= 0.25 && bH >= aH * 2);
+        const h = sharp ? aH : aH + (bH - aH) * smooth;
+        const aR = (aWord >> 13) & 7;
+        const aG = (aWord >> 10) & 7;
+        const aB = (aWord >> 7) & 7;
+        const bR = (bWord >> 13) & 7;
+        const bG = (bWord >> 10) & 7;
+        const bB = (bWord >> 7) & 7;
+        const r = sharp ? aR : aR + (bR - aR) * smooth;
+        const g = sharp ? aG : aG + (bG - aG) * smooth;
+        const b = sharp ? aB : aB + (bB - aB) * smooth;
+        peak = { height: h, colour: rgbOf(r, g, b, rgbTheme) };
+      }
+    } else {
+      const last = Math.max(first + 1, Math.floor((x + 1) * step));
+      for (let i = first; i < last && i < columns; i++) {
+        const column = read(data, i * stride);
+        if (!peak || column.height > peak.height) peak = column;
+      }
     }
     if (!peak || peak.height <= 0) {
       // See the equivalent three-band path above: silence is a visible,
       // horizontal zero-amplitude line, not a hole in the file.
-      ctx.fillStyle = bandColour(BAND_LOW | BAND_HIGH);
+      if (palette === "rgb" && rgbTheme !== "classic") {
+        const [sr, sg, sb] = rgbWavePalette(rgbTheme).silence;
+        ctx.fillStyle = `rgb(${sr},${sg},${sb})`;
+      } else {
+        ctx.fillStyle = bandColour(BAND_LOW | BAND_HIGH, threeBand);
+      }
       ctx.fillRect(x, half ? floor - 1 : centre, 1, 1);
       continue;
     }
     ctx.fillStyle = peak.colour;
+    const shaped = shapeAmplitude(peak.height, waveTheme?.shape ?? "full", detail);
     if (half) {
-      const tall = Math.max(1, Math.min(peak.height, 1) * usable);
+      const tall = Math.max(1, shaped * usable);
       ctx.fillRect(x, floor - tall, 1, tall);
     } else {
-      const reach = Math.max(0.5, Math.min(peak.height, 1) * (usable / 2));
+      const reach = Math.max(0.5, shaped * (usable / 2));
       ctx.fillRect(x, centre - reach, 1, reach * 2);
     }
   }
@@ -458,11 +539,22 @@ export function drawWave(
   detail: boolean,
   half: HalfWaveform = false,
   inset: { top: number; bottom: number } = { top: 0, bottom: 0 },
+  waveTheme?: WaveThemeSelection,
 ): void {
   if (palette === "3band") {
-    drawBands(ctx, data, width, height, detail ? "detail" : "overview", half, inset);
+    drawBands(
+      ctx,
+      data,
+      width,
+      height,
+      detail ? "detail" : "overview",
+      half,
+      inset,
+      waveTheme?.threeBand ?? "classic",
+      waveTheme?.shape ?? "full",
+    );
   } else {
-    drawColumns(ctx, data, width, height, palette, detail, half, inset);
+    drawColumns(ctx, data, width, height, palette, detail, half, inset, waveTheme);
   }
 }
 
@@ -476,6 +568,7 @@ export function drawPcmWave(
   visible: { from: number; to: number } = { from: 0, to: 1 },
   /** Rows left clear at the top and bottom, in device pixels, as `drawBands` takes them. */
   inset: { top: number; bottom: number } = { top: 0, bottom: 0 },
+  waveTheme?: WaveThemeSelection,
 ): void {
   ctx.clearRect(0, 0, width, height);
   // The stereo lanes share the PWV7 waveform's band, keeping the same
@@ -489,7 +582,7 @@ export function drawPcmWave(
   // Silence has a visible zero-amplitude line in each stereo lane, rather
   // than disappearing into the background. Do not clamp its endpoints: at a
   // file edge, the canvas deliberately has empty overhang beyond the source.
-  const colour = pcmColour(palette);
+  const colour = pcmColour(palette, waveTheme);
   ctx.strokeStyle = colour;
   ctx.fillStyle = colour;
   ctx.globalAlpha = 0.65;
@@ -580,14 +673,14 @@ export function drawPcmWave(
  * `--c-beat` is #4C4C4C. Each is light/saturated enough to remain separable
  * from both that grid and the white downbeat line on the black detail band.
  */
-function pcmColour(palette: WavePalette): string {
+function pcmColour(palette: WavePalette, waveTheme?: WaveThemeSelection): string {
   switch (palette) {
     // Blue's familiar low-band hue, raised so it does not merge into #4C4C4C.
     case "blue": return theme.color.pcmBlue.value;
-    // 3Band's amber middle band: distinct from its white high-band/downbeat.
-    case "3band": return theme.color.pcm3Band.value;
-    // A vivid magenta is the neutral representative of the varying RGB view.
-    case "rgb": return theme.color.pcmRgb.value;
+    // 3Band's middle band for the active 3Band theme.
+    case "3band": return threeBandPalette(waveTheme?.threeBand ?? "classic").pcm;
+    // Representative PCM hue for the active RGB theme.
+    case "rgb": return rgbWavePalette(waveTheme?.rgb ?? "classic").pcm;
   }
 }
 
@@ -783,6 +876,7 @@ export async function renderPreview(
   dpr: number,
   palette: WavePalette = "3band",
   half = true,
+  waveTheme?: WaveThemeSelection,
 ): Promise<RenderedWaveform | null> {
   const w = Math.max(1, Math.round(width * dpr));
   const h = Math.max(1, Math.round(height * dpr));
@@ -793,7 +887,7 @@ export async function renderPreview(
   if (!ctx) return null;
   // The row preview: by default half height from the baseline, bands
   // stacked; centred when Full/Preview Waveform is set to Full.
-  drawWave(ctx, data, w, h, palette, false, half);
+  drawWave(ctx, data, w, h, palette, false, half, { top: 0, bottom: 0 }, waveTheme);
 
   // An ImageBitmap blits faster than a canvas element; fall back where the
   // browser lacks it rather than failing to draw at all.

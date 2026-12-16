@@ -2,7 +2,8 @@
   /* The source rail beside the node list. The grid rows here were for the
      Tree View / Column View tabs, which are gone. */
   display: flex;
-  background: var(--c-panel);
+  background: var(--coh-secondary);
+  border-right: 1px solid var(--coh-border-subtle);
   min-height: 0;
   overflow: hidden;
 }
@@ -35,13 +36,21 @@
   gap: 6px;
   height: var(--s-row-height);
   font-size: var(--f-size-ui);
-  color: var(--c-text);
+  color: var(--coh-ink-secondary);
   white-space: nowrap;
   cursor: default;
   contain: layout style paint;
 }
-.node[data-selected] { background: var(--c-select); }
-.node:hover:not([data-selected]) { background: var(--c-button); }
+.node[data-selected] {
+  background: var(--coh-accent-dim);
+  color: var(--coh-accent);
+  font-weight: 500;
+}
+.node[data-selected] .icon { color: var(--coh-accent); }
+.node:hover:not([data-selected]) {
+  background: var(--coh-hover);
+  color: var(--coh-ink-primary);
+}
 
 .twistyWrapper{
   padding: 3px;

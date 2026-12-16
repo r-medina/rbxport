@@ -24,13 +24,20 @@
 .browserHead {
   display: flex;
   align-items: center;
-  background: var(--c-panel);
-  border-bottom: var(--s-browser-head-gap) solid var(--c-black);
-  padding: 0 var(--s-search-inset-right) 0 12px;
+  background: var(--coh-secondary);
+  border-bottom: 1px solid var(--coh-border-subtle);
+  padding: 0 var(--s-search-inset-right) 0 14px;
   gap: 12px;
 }
 
-.title { min-width: 0; margin-right: auto; font-size: var(--f-size-ui); color: var(--c-text); }
+.title {
+  min-width: 0;
+  margin-right: auto;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--coh-ink-primary);
+}
 
 /* The Track Filter button: an outlined square that goes blue when the bar is
    showing, the glyph white either way. The controls sit together to the
@@ -146,7 +153,8 @@
      lets the scroller take over. */
   min-width: var(--table-w);
   width: 100%;
-  background: var(--c-panel);
+  background: var(--coh-card);
+  border-bottom: 1px solid var(--coh-border-subtle);
   height: var(--s-col-header-h);
   /* Pinned vertically, but inside the scroller so it moves sideways with the
      rows. As a sibling above the scroller it stayed put and the columns
@@ -160,15 +168,16 @@
   position: relative;
   height: var(--s-col-header-h);
   line-height: var(--s-col-header-h);
-  padding: 0 8px;
-  font-size: var(--f-size-ui);
-  color: var(--c-text);
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--coh-ink-secondary);
   white-space: nowrap;
   overflow: hidden;
-  border-right: 1px solid var(--c-raised);
+  border-right: 1px solid transparent;
   cursor: default;
 }
-.headCell[data-sorted] { color: var(--c-accent); }
+.headCell[data-sorted] { color: var(--coh-accent); }
 /* A heading being dragged, as rekordbox draws it ([OBS] rekordbox 7.2.14,
    #207): its place in the row is left blank while a copy of it follows the
    pointer, and the columns move aside as it passes them. The copy's label
@@ -272,7 +281,9 @@
   height: var(--s-row-height);
   display: grid;
   grid-template-columns: var(--cols);
-  background: var(--c-top);
+  background: var(--coh-secondary);
+  border-bottom: 1px solid var(--coh-border-subtle);
+  border-left: 2px solid transparent;
   /* Isolates each row so a scroll tick repaints only what moved. */
   contain: layout style paint;
   /* translate3d, not translateY: the 3d form is what gets the row its own
@@ -281,9 +292,15 @@
      the scroll by a frame. */
   will-change: transform;
 }
-.row[data-even] { background: var(--c-panel); }
-.row[data-selected] { background: var(--c-select); }
-.row:hover:not([data-selected]) { background: var(--c-button); }
+.row[data-even] { background: var(--coh-secondary); }
+.row[data-selected] {
+  background: var(--coh-accent-dim);
+  border-left-color: var(--coh-accent);
+}
+.row:hover:not([data-selected]) {
+  background: var(--coh-hover);
+  border-left-color: rgba(75, 235, 155, 0.45);
+}
 
 /* Where a dragged row would land: a line on the edge it would go in at,
    drawn inside the row so it cannot widen the scroller. */
@@ -305,19 +322,22 @@
 .preview {
   height: var(--s-row-height);
   line-height: var(--s-row-height);
-  padding: 0 6px;
+  padding: 0 10px;
   font-size: var(--f-size-ui);
   /* Browse › Bold in Preferences; the list sets this, nothing else does. */
   font-weight: var(--browse-weight, 400);
   color: var(--c-text);
   white-space: nowrap;
   overflow: hidden;
-  border-right: 1px solid var(--c-raised);
+  border-right: 1px solid transparent;
 }
-/* The Traffic Light: a key that goes with the loaded track's, lit green with
-   the text in black, selected or not. */
+/* COHERENT Traffic Light: refined phosphor highlight rather than neon fill. */
 .cell[data-lit],
-.row[data-selected] .cell[data-lit] { background: var(--c-traffic-light); color: var(--c-black); }
+.row[data-selected] .cell[data-lit] {
+  background: var(--coh-accent-dim);
+  color: var(--coh-accent);
+  font-weight: 500;
+}
 
 /* A played track (#540): its text columns in rekordbox 7.2.19's played
    green, selected or not. `ListViewer::findTextColour` @0x1003efb70 answers
@@ -328,14 +348,20 @@
    own painters and keep their colours; a lit Traffic Light key keeps its
    black. */
 .row[data-played] .cell { color: var(--c-played); }
-.row[data-played] .cell[data-lit] { color: var(--c-black); }
+.row[data-played] .cell[data-lit] { color: var(--coh-accent); }
 
 .row[data-selected] .cell,
 .row[data-selected] .attr,
 .row[data-selected] .artwork,
-.row[data-selected] .preview { border-right-color: var(--c-black); }
+.row[data-selected] .preview { border-right-color: transparent; }
 
-.right { text-align: right; font-variant-numeric: tabular-nums; }
+.right {
+  text-align: right;
+  font-family: var(--coh-font-mono);
+  font-size: 12px;
+  font-feature-settings: "liga" 0;
+  font-variant-numeric: tabular-nums;
+}
 
 /* The Color column, as rekordbox 7.2.19 paints it
    (browse::ListViewer::paintColourColumn @0x1003f13cc): an 8px ball at x 5,
@@ -458,7 +484,7 @@
 .preview {
   padding: var(--s-preview-band-top) 3px 0;
   position: relative;
-  background: var(--c-black);
+  background: var(--coh-preview-bg);
   display: flex;
   align-items: flex-start;
 }
@@ -474,7 +500,7 @@
   left: 0;
   width: 1px;
   height: 100%;
-  background: var(--c-text);
+  background: var(--coh-preview-ink);
   pointer-events: none;
 }
 /* rekordbox's preview stop: a grey ring round a small grey square, on the
@@ -490,9 +516,9 @@
   height: 12px;
   padding: 0;
   transform: translateY(-50%);
-  border: 1px solid var(--c-icon-off);
+  border: 1px solid var(--coh-preview-ink-dim);
   border-radius: 50%;
-  background: var(--c-black);
+  background: var(--coh-secondary);
   cursor: pointer;
 }
 .previewStop::after {
@@ -503,7 +529,7 @@
   width: 4px;
   height: 4px;
   transform: translate(-50%, -50%);
-  background: var(--c-icon-off);
+  background: var(--coh-preview-ink-dim);
 }
 
 /* Stands in for a cell's text while its page loads: a dim bar on the row's
@@ -554,5 +580,45 @@
 .loaded { position: absolute; left: 75%; top: calc((100% - 8px) / 2); transform: translateX(-50%); width: 7px; height: 8px; background: #969696; clip-path: polygon(0 0,100% 50%,0 100%); }
 .loaded[data-alone] { left: 50%; }
 
-.playlistPath { max-width: 100%; border: 0; background: transparent; font: inherit; color: inherit; }
-.playlistPath:disabled { opacity: 1; pointer-events: none; }
+.playlistPathWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+.playlistPathLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: none;
+}
+.playlistPathText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.playlistPathCaret {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-top: 4px solid var(--coh-ink-muted);
+  opacity: 0.75;
+}
+.playlistPathWrap:has(.playlistPath:disabled) .playlistPathCaret { opacity: 0.3; }
+.playlistPath {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.playlistPath:disabled { cursor: default; pointer-events: none; }

@@ -6,6 +6,29 @@
 
 # rbxport
 
+A customized fork of [chrisle/rbxport](https://github.com/chrisle/rbxport) featuring a redesigned Dark & Day UI (Manrope / Host Grotesk + Fragment Mono typography), custom 3-Band and RGB waveform color themes, smooth RGB zoom interpolation, and a custom matte-black macOS app icon.
+
+### Screenshots
+
+**Dark Mode**
+![rbxport Dark Mode](docs/assets/screenshots/dark-mode.png)
+
+**Waveform Themes (3-Band & RGB)**
+![rbxport Waveform Themes](docs/assets/screenshots/waveform-themes.png)
+
+**Day Mode**
+![rbxport Day Mode](docs/assets/screenshots/day-mode.png)
+
+### Building locally
+
+```sh
+./node_modules/.bin/tauri build --bundles app -- --profile local
+```
+
+---
+
+## About rbxport
+
 rbxport is a music library management app inspired by rekordbox. It keeps its
 feature set deliberately small, aiming for a faster, simpler user experience.
 

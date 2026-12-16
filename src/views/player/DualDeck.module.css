@@ -120,7 +120,7 @@
 .syncButton:disabled { color: var(--c-pad-label); }
 /* BEAT SYNC lit while the deck follows the master: the capture has deck A's
    filled the pad blue, (53,113,227), and deck B's on the button grey. */
-.syncButton[data-on] { background: var(--c-pad-active); color: var(--c-icon-on); }
+.syncButton[data-on] { background: var(--c-pad-active); color: var(--coh-accent-ink); }
 
 /* MASTER is an outlined box on the panel until this deck is the master, when
    it fills the pad blue: the capture has both, one per deck. */
@@ -132,7 +132,7 @@
 .masterButton[data-on] {
   background: var(--c-pad-active);
   border-color: var(--c-pad-active);
-  color: var(--c-icon-on);
+  color: var(--coh-accent-ink);
 }
 
 .keyShift {
@@ -238,7 +238,7 @@
 .tempoStep { width: var(--s-player-dual-mark-w); font-size: var(--f-size-ui); font-weight: 400; }
 .tempoButton { width: var(--s-player-dual-tempo-btn-w); }
 .tempoButton:disabled { color: var(--c-pad-label); }
-.tempoButton[data-on] { background: var(--c-pad-active); color: var(--c-icon-on); }
+.tempoButton[data-on] { background: var(--c-pad-active); color: var(--coh-accent-ink); }
 .step:disabled,
 .tempoStep:disabled { color: var(--c-pad-label); }
 
@@ -252,10 +252,10 @@
 .chip[data-on] {
   background: var(--c-pad-active);
   border-color: var(--c-pad-active);
-  color: var(--c-icon-on);
+  color: var(--coh-accent-ink);
 }
 .controls button:hover:not(:disabled) { background: #383838; color: #fff; }
-.controls button[data-on]:hover:not(:disabled) { background: #4a82ed; border-color: #4a82ed; }
+.controls button[data-on]:hover:not(:disabled) { background: var(--coh-accent-hover); border-color: var(--coh-accent-hover); color: var(--coh-accent-ink); }
 
 /* The two fields print their number in a regular face a size up. */
 .loopField,
@@ -342,13 +342,13 @@
   height: 14px;
   border: 0;
   background: none;
-  color: var(--c-text);
+  color: var(--coh-wave-ink-dim);
   padding: 0;
   cursor: default;
   display: block;
   pointer-events: auto;
 }
-.zoomButton:hover { color: var(--c-icon-on); }
+.zoomButton:hover { color: var(--coh-wave-ink); }
 .zoomGlyph { width: 14px; height: 14px; display: block; }
 .zoomReset {
   /* A button drawn as the bare word the capture has: no box of its own. */
@@ -358,15 +358,15 @@
   font-family: inherit;
   font-size: var(--f-size-dual-button);
   font-weight: 700;
-  color: var(--c-text);
+  color: var(--coh-wave-ink-dim);
   line-height: 1;
   cursor: default;
   pointer-events: auto;
 }
-.zoomReset:hover { color: var(--c-icon-on); }
+.zoomReset:hover { color: var(--coh-wave-ink); }
 
 /* A playing loop, or an IN that waits for its OUT: the pad blue. */
 .loopField[data-on],
-.icon[data-on] { background: var(--c-pad-active); color: var(--c-icon-on); }
-.icon[data-on] .loopGlyph { color: var(--c-icon-on); }
+.icon[data-on] { background: var(--c-pad-active); color: var(--coh-accent-ink); }
+.icon[data-on] .loopGlyph { color: var(--coh-accent-ink); }
 .loopField:disabled { color: var(--c-pad-label); }

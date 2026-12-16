@@ -1,0 +1,540 @@
+/*
+ * COHERENT Dark Theme ("Phosphor on Void") for rbxport.
+ *
+ * Layered after tokens.css in base.css so upstream rekordbox token definitions
+ * stay intact while every view, dialog, player, filter, and secondary window
+ * inherits the COHERENT dark palette, hairlines, and Host Grotesk / Manrope /
+ * Fragment Mono (SIL OFL 1.1) typography. Optional user-supplied local fonts
+ * placed in gitignored `public/fonts/local/` take precedence when present.
+ */
+
+@font-face {
+  font-family: "Fragment Mono";
+  src: url("/fonts/FragmentMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Montreal Local";
+  src: local("Neue Montreal"), local("PP Neue Montreal"), url("/fonts/local/NeueMontreal-Book.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Montreal Local";
+  src: local("Neue Montreal Medium"), local("PP Neue Montreal Medium"), url("/fonts/local/NeueMontreal-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Montreal Local";
+  src: local("Neue Montreal Bold"), local("PP Neue Montreal Bold"), url("/fonts/local/NeueMontreal-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("/fonts/HostGrotesk-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("/fonts/HostGrotesk-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("/fonts/HostGrotesk-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("/fonts/HostGrotesk-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ── COHERENT Foundation Tokens ── */
+  --coh-void: #040507;
+  --coh-wave-bg: #040507;
+  --coh-wave-ink: #f2f5f3;
+  --coh-wave-ink-dim: #9aa49e;
+  --coh-wave-accent: #4beb9b;
+  --coh-preview-bg: #040507;
+  --coh-preview-ink: #f2f5f3;
+  --coh-preview-ink-dim: #9aa49e;
+  --coh-primary: #090c10;
+  --coh-secondary: #0b0e12;
+  --coh-surface: #0e1217;
+  --coh-card: #11151b;
+  --coh-hover: #161b22;
+  --coh-elevated: #161b22;
+
+  --coh-ink-primary: #f2f5f3;
+  --coh-ink-secondary: #b8c0bc;
+  --coh-ink-muted: #8a948d;
+  --coh-ink-dim: #5f6a63;
+
+  --coh-accent: #4beb9b;
+  --coh-accent-hover: #41bd7f;
+  --coh-accent-dim: rgba(43, 217, 143, 0.13);
+  --coh-accent-ink: #03130b;
+
+  --coh-border: rgba(220, 235, 228, 0.21);
+  --coh-border-subtle: rgba(220, 235, 228, 0.11);
+  --coh-border-hover: rgba(220, 235, 228, 0.45);
+
+  --coh-font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --coh-font-mono: "Fragment Mono", ui-monospace, monospace;
+
+  /* ── Remap rbxport's semantic surface tokens onto COHERENT Void ── */
+  --c-black: #040507;
+  --c-titlebar: #090c10;
+  --c-titlebar-text: #b8c0bc;
+  --c-top: #090c10;
+  --c-panel: #0e1217;
+  --c-button: #161b22;
+  --c-raised: rgba(220, 235, 228, 0.11);
+  --c-select: #132820;
+  --c-accent: #4beb9b;
+  --c-field: #040507;
+  --c-field-placeholder: #5f6a63;
+
+  /* ── Remap Ink ── */
+  --c-text: #f2f5f3;
+  --c-text-dim: #8a948d;
+  --c-played: #4beb9b;
+  --c-icon-off: #8a948d;
+  --c-icon-on: #f2f5f3;
+  --c-status-text: #8a948d;
+  --c-simple-dim: #8a948d;
+
+  /* ── Remap Interactive / Deck / Filter / Preferences Accents to Phosphor ── */
+  --c-pad-active: #4beb9b;
+  --c-pad-set: #4beb9b;
+  --c-pad-well: #090c10;
+  --c-pad-label: #5f6a63;
+  --c-tab-active: #4beb9b;
+  --c-outline: rgba(220, 235, 228, 0.21);
+  --c-bars-label: #4beb9b;
+  --c-play-ring: #1d4d38;
+  --c-play-ring-on: #4beb9b;
+  --c-play-glyph: #8a948d;
+  --c-play-glyph-on: #f2f5f3;
+  --c-playhead: #f2f5f3;
+  --c-playhead-armed: #4beb9b;
+  --c-cue-ring: #d8b35e;
+  --c-cue-point: #d8b35e;
+  --c-cue-head: #4beb9b;
+  --c-cue-hot: #4beb9b;
+  --c-cue-hot-text: #03130b;
+
+  --c-meter-track: #161b22;
+  --c-meter-fill: #4beb9b;
+  --c-meter-green: #2bd98f;
+  --c-meter-yellow: #d8b35e;
+  --c-meter-red: #db675c;
+  --c-error: #db675c;
+  --c-missing: #d8b35e;
+  --c-sync-pending: #4beb9b;
+
+  /* ── Mixer / Deck Controls ── */
+  --c-deck-button: #11151b;
+  --c-mixer-band: #11151b;
+  --c-mixer-knob: #0b0e12;
+  --c-mixer-knob-pointer: #f2f5f3;
+  --c-mixer-label: #5f6a63;
+  --c-mixer-ab: #8a948d;
+  --c-simple-well: #090c10;
+  --c-simple-disc: #11151b;
+  --c-simple-head: #8a948d;
+  --c-scrub: #5f6a63;
+  --c-scrub-played: #4beb9b;
+  --c-beat: rgba(220, 235, 228, 0.14);
+  --c-beat-head: #8a948d;
+  --c-downbeat: rgba(242, 245, 243, 0.72);
+  --c-downbeat-head: #4beb9b;
+  --c-pad-edit-off: #0b0e12;
+  --c-pad-edit-off-glyph: #5f6a63;
+  --c-pad-edit-off-bar: #37403b;
+  --c-pad-edit-faint: #2b332f;
+  --c-pad-edit-on: #4beb9b;
+
+  /* ── Track Filter / My Tags / Info / Devices / Context Menus ── */
+  --c-filter-label: #8a948d;
+  --c-filter-text: #f2f5f3;
+  --c-filter-accent: #4beb9b;
+  --c-filter-strip: #11151b;
+  --c-filter-chip: #090c10;
+  --c-filter-chip-text: #8a948d;
+  --c-traffic-master: #11151b;
+  --c-traffic-light: #4beb9b;
+
+  --c-mytag-heading: #0b0e12;
+  --c-mytag-heading-text: #8a948d;
+  --c-mytag-text: #f2f5f3;
+  --c-mytag-text-off: #5f6a63;
+  --c-mytag-check: #161b22;
+  --c-mytag-check-off: #0e1217;
+  --c-mytag-check-edge: rgba(220, 235, 228, 0.21);
+  --c-mytag-check-off-edge: rgba(220, 235, 228, 0.11);
+  --c-mytag-check-on: #4beb9b;
+  --c-mytag-check-on-edge: #03130b;
+  --c-mytag-tick: #03130b;
+  --c-mytag-check-on-off: rgba(43, 217, 143, 0.35);
+  --c-mytag-tick-off: #03130b;
+  --c-mytag-add: #8a948d;
+
+  --c-info-tab-active: #4beb9b;
+  --c-info-tab-active-text: #03130b;
+  --c-info-tab-text: #8a948d;
+  --c-info-tab-disabled: #0b0e12;
+  --c-info-tab-disabled-text: #5f6a63;
+  --c-info-label: #8a948d;
+  --c-info-value: #f2f5f3;
+  --c-info-form-text: #b8c0bc;
+  --c-info-field: #090c10;
+  --c-info-field-disabled: #0b0e12;
+  --c-info-sleeve-border: rgba(220, 235, 228, 0.21);
+  --c-info-spinner: #8a948d;
+  --c-info-check-off: #161b22;
+  --c-info-button: #8a948d;
+  --c-cue-row: #090c10;
+  --c-cue-delete: #8a948d;
+  --c-cue-delete-empty: #3a423d;
+
+  --c-rail-box: rgba(220, 235, 228, 0.21);
+  --c-rail-lit: #4beb9b;
+  --c-device-tab-on: #4beb9b;
+  --c-device-label: #8a948d;
+  --c-device-disabled: #5f6a63;
+  --c-device-disabled-ring: #38403b;
+  --c-device-list-dim: #5f6a63;
+  --c-device-row: #0b0e12;
+  --c-device-arrow: #8a948d;
+
+  --c-menu: #11151b;
+  --c-menu-border: rgba(220, 235, 228, 0.21);
+  --c-context-menu: #161b22;
+  --c-context-menu-border: rgba(220, 235, 228, 0.24);
+  --c-context-menu-inner: transparent;
+  --c-context-menu-text: #f2f5f3;
+  --c-context-menu-text-dim: #5f6a63;
+  --c-context-menu-separator: rgba(220, 235, 228, 0.11);
+
+  --c-missing-manager: #0b0e12;
+  --c-missing-manager-heading: #8a948d;
+
+  --c-pref-select: #4beb9b;
+  --c-pref-text: #b8c0bc;
+  --c-pref-control-off: #8a948d;
+  --c-pref-button-top: #161b22;
+  --c-pref-button-bottom: #11151b;
+  --c-pref-button-border: rgba(220, 235, 228, 0.21);
+  --c-pref-key-badge: #11151b;
+
+  --c-link-strip: #0e1217;
+  --c-link-strip-off: #11151b;
+  --c-link-button: #090c10;
+  --c-link-ink: #f2f5f3;
+  --c-link-ink-off: #b8c0bc;
+  --c-link-dim: #5f6a63;
+  --c-link-loaded: #4beb9b;
+  --c-link-number-edge: rgba(220, 235, 228, 0.28);
+  --c-link-mixer-edge: rgba(220, 235, 228, 0.16);
+  --c-link-mixer-text: #5f6a63;
+
+  --c-scroll-track: #090c10;
+  --c-scroll-thumb: #2b3330;
+  --c-search-glyph: #5f6a63;
+  --c-search-focus: #4beb9b;
+  --c-search-menu-inner: rgba(220, 235, 228, 0.14);
+
+  /* ── COHERENT Typography (Host Grotesk / Manrope + cleaner scale) ── */
+  --f-ui: var(--coh-font-sans);
+  --f-window-title: var(--coh-font-sans);
+  --f-size-ui: 13.5px;
+  --f-size-title: 15px;
+  --f-size-sm: 11.5px;
+  --f-size-status: 11.5px;
+  --f-size-search: 13px;
+  --f-size-menu: 13px;
+  --f-size-window-title: 12.5px;
+  --f-size-info: 13px;
+  --f-size-info-label: 11.5px;
+  --f-size-info-title: 13px;
+  --f-size-deck-info: 11px;
+  --f-size-dual-readout: 12px;
+  --f-size-dual-field: 11px;
+
+  /* Subtle scrollbars & cleaner spacing */
+  --s-scrollbar-w: 8px;
+  --s-scroll-thumb-inset: 2px;
+  --s-scroll-thumb-radius: 999px;
+  --s-browser-head-h: 34px;
+  --s-col-header-h: 30px;
+  --s-top-bar-h: 34px;
+  --s-status-bar-h: 28px;
+  --s-player-gutter-h: 1px;
+  --s-browser-head-gap: 1px;
+}
+
+/* ── COHERENT Day Mode ("Datasheet"): bright crisp paper, near-black ink, #0D9664 ── */
+html.light-mode {
+  --coh-void: #f4f4f1;
+  --coh-wave-bg: #151920;
+  --coh-preview-bg: transparent;
+  --coh-preview-ink: #111614;
+  --coh-preview-ink-dim: #656e68;
+  --coh-primary: #fafaf8;
+  --coh-secondary: #ffffff;
+  --coh-surface: #ffffff;
+  --coh-card: #f6f6f3;
+  --coh-hover: #f1f2ee;
+  --coh-elevated: #ffffff;
+
+  --coh-ink-primary: #111614;
+  --coh-ink-secondary: #37403b;
+  --coh-ink-muted: #656e68;
+  --coh-ink-dim: #959e98;
+
+  --coh-accent: #0d9664;
+  --coh-accent-hover: #0a7850;
+  --coh-accent-dim: rgba(13, 150, 100, 0.11);
+  --coh-accent-ink: #ffffff;
+
+  --coh-border: rgba(20, 32, 26, 0.14);
+  --coh-border-subtle: rgba(20, 32, 26, 0.08);
+  --coh-border-hover: rgba(20, 32, 26, 0.32);
+
+  --c-black: #f5f5f2;
+  --c-titlebar: #fafaf8;
+  --c-titlebar-text: #37403b;
+  --c-top: #fafaf8;
+  --c-panel: #ffffff;
+  --c-button: #f1f1ed;
+  --c-raised: rgba(20, 32, 26, 0.1);
+  --c-select: rgba(13, 150, 100, 0.12);
+  --c-accent: #0d9664;
+  --c-field: #ffffff;
+  --c-field-placeholder: #8a948d;
+
+  --c-text: #111614;
+  --c-text-dim: #656e68;
+  --c-played: #0d9664;
+  --c-icon-off: #656e68;
+  --c-icon-on: #111614;
+  --c-status-text: #656e68;
+  --c-simple-dim: #656e68;
+
+  --c-pad-active: #0d9664;
+  --c-pad-set: #0d9664;
+  --c-pad-well: #f4f4f1;
+  --c-pad-label: #656e68;
+  --c-tab-active: #0d9664;
+  --c-outline: rgba(20, 32, 26, 0.18);
+  --c-bars-label: #4beb9b;
+  --c-play-ring: rgba(13, 150, 100, 0.45);
+  --c-play-ring-on: #0d9664;
+  --c-play-glyph: #656e68;
+  --c-play-glyph-on: #111614;
+  --c-playhead: #111614;
+  --c-playhead-armed: #0d9664;
+  --c-cue-ring: #c48412;
+  --c-cue-point: #c48412;
+  --c-cue-head: #0d9664;
+  --c-cue-hot: #0d9664;
+  --c-cue-hot-text: #ffffff;
+
+  --c-meter-track: #e6e6e1;
+  --c-meter-fill: #0d9664;
+  --c-meter-green: #0d9664;
+  --c-meter-yellow: #b07d12;
+  --c-meter-red: #c93b2e;
+  --c-error: #c93b2e;
+  --c-missing: #b07d12;
+  --c-sync-pending: #0d9664;
+
+  --c-deck-button: #f2f2ee;
+  --c-mixer-band: #f2f2ee;
+  --c-mixer-knob: #f6f6f3;
+  --c-mixer-knob-pointer: #111614;
+  --c-mixer-label: #656e68;
+  --c-mixer-ab: #656e68;
+  --c-simple-well: #ffffff;
+  --c-simple-disc: #ededE9;
+  --c-simple-head: #656e68;
+  --c-scrub: #9aa29c;
+  --c-scrub-played: #0d9664;
+  --c-beat: rgba(220, 235, 228, 0.16);
+  --c-beat-head: #8a948d;
+  --c-downbeat: rgba(242, 245, 243, 0.72);
+  --c-downbeat-head: #4beb9b;
+  --c-pad-edit-off: #f2f2ee;
+  --c-pad-edit-off-glyph: #8a948d;
+  --c-pad-edit-off-bar: #b2b8b3;
+  --c-pad-edit-faint: #cfd4cf;
+  --c-pad-edit-on: #0d9664;
+
+  --c-filter-label: #656e68;
+  --c-filter-text: #111614;
+  --c-filter-accent: #0d9664;
+  --c-filter-strip: #f2f2ee;
+  --c-filter-chip: #ffffff;
+  --c-filter-chip-text: #37403b;
+  --c-traffic-master: #f2f2ee;
+  --c-traffic-light: #0d9664;
+
+  --c-mytag-heading: #f5f5f2;
+  --c-mytag-heading-text: #37403b;
+  --c-mytag-text: #111614;
+  --c-mytag-text-off: #959e98;
+  --c-mytag-check: #ffffff;
+  --c-mytag-check-off: #f5f5f2;
+  --c-mytag-check-edge: rgba(20, 32, 26, 0.22);
+  --c-mytag-check-off-edge: rgba(20, 32, 26, 0.11);
+  --c-mytag-check-on: #0d9664;
+  --c-mytag-check-on-edge: #0a7850;
+  --c-mytag-tick: #ffffff;
+  --c-mytag-check-on-off: rgba(13, 150, 100, 0.35);
+  --c-mytag-tick-off: #ffffff;
+  --c-mytag-add: #656e68;
+
+  --c-info-tab-active: #0d9664;
+  --c-info-tab-active-text: #ffffff;
+  --c-info-tab-text: #656e68;
+  --c-info-tab-disabled: #f4f4f1;
+  --c-info-tab-disabled-text: #959e98;
+  --c-info-label: #656e68;
+  --c-info-value: #111614;
+  --c-info-form-text: #37403b;
+  --c-info-field: #ffffff;
+  --c-info-field-disabled: #f5f5f2;
+  --c-info-sleeve-border: rgba(20, 32, 26, 0.14);
+  --c-info-spinner: #656e68;
+  --c-info-check-off: #ffffff;
+  --c-info-button: #656e68;
+  --c-cue-row: #ffffff;
+  --c-cue-delete: #656e68;
+  --c-cue-delete-empty: #c6cbc7;
+
+  --c-rail-box: rgba(20, 32, 26, 0.2);
+  --c-rail-lit: #0d9664;
+  --c-device-tab-on: #0d9664;
+  --c-device-label: #656e68;
+  --c-device-disabled: #959e98;
+  --c-device-disabled-ring: #c6cbc7;
+  --c-device-list-dim: #959e98;
+  --c-device-row: #ffffff;
+  --c-device-arrow: #656e68;
+
+  --c-menu: #ffffff;
+  --c-menu-border: rgba(20, 32, 26, 0.15);
+  --c-context-menu: #ffffff;
+  --c-context-menu-border: rgba(20, 32, 26, 0.16);
+  --c-context-menu-inner: transparent;
+  --c-context-menu-text: #111614;
+  --c-context-menu-text-dim: #959e98;
+  --c-context-menu-separator: rgba(20, 32, 26, 0.08);
+
+  --c-missing-manager: #ffffff;
+  --c-missing-manager-heading: #656e68;
+
+  --c-pref-select: #0d9664;
+  --c-pref-text: #37403b;
+  --c-pref-control-off: #656e68;
+  --c-pref-button-top: #ffffff;
+  --c-pref-button-bottom: #f7f7f4;
+  --c-pref-button-border: rgba(20, 32, 26, 0.16);
+  --c-pref-key-badge: #f2f2ee;
+
+  --c-link-strip: #ffffff;
+  --c-link-strip-off: #f5f5f2;
+  --c-link-button: #ffffff;
+  --c-link-ink: #111614;
+  --c-link-ink-off: #37403b;
+  --c-link-dim: #959e98;
+  --c-link-loaded: #0d9664;
+  --c-link-number-edge: rgba(20, 32, 26, 0.22);
+  --c-link-mixer-edge: rgba(20, 32, 26, 0.12);
+  --c-link-mixer-text: #959e98;
+
+  --c-scroll-track: #fafaf8;
+  --c-scroll-thumb: #cfd4d0;
+  --c-search-glyph: #656e68;
+  --c-search-focus: #0d9664;
+  --c-search-menu-inner: rgba(20, 32, 26, 0.08);
+  --c-shadow-soft: rgb(15 20 17 / 10%);
+  --c-shadow-panel: rgb(15 20 17 / 14%);
+  --c-shadow-side: rgb(15 20 17 / 10%);
+}
+
+html[data-ui-font="host-grotesk"] {
+  --coh-font-sans: "Host Grotesk", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+html[data-ui-font="local"] {
+  --coh-font-sans: "Neue Montreal Local", "Manrope", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--coh-accent);
+  color: var(--coh-accent-ink);
+}

@@ -14,15 +14,11 @@
   display: flex;
   flex-direction: column;
   width: max-content;
-  padding: var(--s-context-menu-pad) 0;
+  padding: 4px;
   background: var(--c-context-menu);
   border: 1px solid var(--c-context-menu-border);
-  /* The inner line is half a point at 2x; a 1x screen rounds it away. The
-     drop shadow is soft and faint in the captures — a fade of ten points to
-     the left of the panel — and is not measured beyond that [OBS]. */
-  box-shadow:
-    inset 0 0 0 0.5px var(--c-context-menu-inner),
-    0 4px 12px var(--c-shadow-soft);
+  border-radius: 6px;
+  box-shadow: 0 14px 40px var(--c-shadow-soft);
   font-family: var(--f-ui);
   font-size: var(--f-size-menu);
   font-weight: 400;
@@ -47,7 +43,7 @@
   cursor: default;
 }
 /* No capture shows a hovered row; the selection blue is the assumption [ASSUME]. */
-.item:hover:not(:disabled) { background: var(--c-accent); color: var(--c-icon-on); }
+.item:hover:not(:disabled) { background: var(--coh-accent-dim); color: var(--coh-accent); border-radius: 4px; }
 .item:disabled { color: var(--c-context-menu-text-dim); }
 
 /* The capitals sit a point above the row's centre in the captures (cap

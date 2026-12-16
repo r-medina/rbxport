@@ -60,7 +60,7 @@
   font: inherit;
   cursor: default;
 }
-.range[data-on] { background: var(--c-pad-active); color: var(--c-icon-on); }
+.range[data-on] { background: var(--c-pad-active); color: var(--coh-accent-ink); }
 
 .readout { font-variant-numeric: tabular-nums; color: var(--c-text); }
 

@@ -150,7 +150,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.pane[aria-selected="true"] { background: var(--c-pref-select); color: var(--c-icon-on); }
+.pane[aria-selected="true"] { background: var(--c-pref-select); color: var(--coh-accent-ink); }
 .pane svg {
   position: absolute;
   left: var(--s-pref-item-icon-x);
@@ -160,7 +160,7 @@
   transform: translate(-50%, -50%);
   color: var(--c-icon-off);
 }
-.pane[aria-selected="true"] svg { color: var(--c-icon-on); }
+.pane[aria-selected="true"] svg { color: var(--coh-accent-ink); }
 /* The eye is wider than it is tall. */
 .pane svg[viewBox="0 0 18 13"] { width: 18px; height: 13px; }
 .pane svg[viewBox="0 0 18 14"] { width: 18px; height: 14px; }
@@ -192,7 +192,7 @@
   font-size: var(--f-size-pref-tab);
   cursor: default;
 }
-.tab[aria-selected="true"] { background: var(--c-pref-select); color: var(--c-icon-on); }
+.tab[aria-selected="true"] { background: var(--c-pref-select); color: var(--coh-accent-ink); }
 
 /* The sections scroll together; the scrollbar's track sits beside them. */
 .scroller {

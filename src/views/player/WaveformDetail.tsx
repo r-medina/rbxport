@@ -18,6 +18,7 @@ import { forgetDetailWaveform, loadDetailWaveform, subscribeDetailWaveform } fro
 import { exactBackingSize } from "@/lib/canvasSize";
 import { detailWaveAttackColumn } from "@/canvas/waveform";
 import { DETAIL_WAVE_COLUMNS_PER_SECOND, detailWaveOriginMs, detailWaveWindow, pcmOpeningAttackMs, waveSlice } from "@/lib/player";
+import { useAppearance } from "@/store/useAppearance";
 import { usePreferences } from "@/store/usePreferences";
 
 /** Waveform bytes are not interchangeable: PCM is eight bytes per point and
@@ -110,6 +111,7 @@ export const WaveformDetail = memo(function WaveformDetail({
   const [revision, setRevision] = useState(0);
   // View › Color › Waveform color: each palette reads its own tags.
   const palette = usePreferences().view.waveformColor;
+  const { threeBandTheme, rgbTheme, waveShape } = useAppearance();
   const pcmFromMs = requestedPcmWindow?.fromMs;
   const pcmToMs = requestedPcmWindow?.toMs;
   const pcmDrawFromMs = requestedPcmWindow?.drawFromMs;
@@ -271,7 +273,10 @@ export const WaveformDetail = memo(function WaveformDetail({
       drawPcmWave(ctx, loaded?.bytes ?? new Uint8Array(), w, h, palette, {
         from: (pcmWindow.drawFromMs - fromMs) / duration,
         to: (pcmWindow.drawToMs - fromMs) / duration,
-      }, { top: inset.top * pcmScale, bottom: inset.bottom * pcmScale });
+      }, { top: inset.top * pcmScale, bottom: inset.bottom * pcmScale }, {
+        threeBand: threeBandTheme,
+        rgb: rgbTheme,
+      });
       return;
     }
     // A palette or format change commits before the next tag read starts.
@@ -299,9 +304,13 @@ export const WaveformDetail = memo(function WaveformDetail({
     drawWave(ctx, data.bytes.subarray(first, last), span_, h, data.palette, detail, half, {
       top: inset.top * scale,
       bottom: inset.bottom * scale,
+    }, {
+      threeBand: threeBandTheme,
+      rgb: rgbTheme,
+      shape: waveShape,
     });
     ctx.restore();
-  }, [data, pcmData, trackId, loadIntent, revision, progress, span, durationMs, width, height, half, detail, palette, inset.top, inset.bottom, pcmWindow]);
+  }, [data, pcmData, trackId, loadIntent, revision, progress, span, durationMs, width, height, half, detail, palette, threeBandTheme, rgbTheme, waveShape, inset.top, inset.bottom, pcmWindow]);
 
   return <canvas ref={ref} style={{ width: "100%", height: "100%", display: "block" }} />;
 });

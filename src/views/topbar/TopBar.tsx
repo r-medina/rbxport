@@ -20,6 +20,7 @@ import { useAppCost } from "@/store/useDiagnostics";
 import { VolumeKnob } from "./VolumeKnob";
 import type { PlayerLayout } from "@/lib/layout";
 import { LayoutMenu } from "./LayoutMenu";
+import { ThemeControls } from "./ThemeControls";
 import styles from "./TopBar.module.css";
 import { memo } from "react";
 import { useMasterDisplay } from "@/store/MasterOutput";
@@ -77,6 +78,7 @@ export function TopBar({
   return (
     <header className={styles.topBar}>
       <LayoutMenu layout={layout} onChange={onLayoutChange} />
+      <ThemeControls />
 
       <span className={styles.spacer} />
 

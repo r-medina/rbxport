@@ -138,7 +138,7 @@
 .deck[data-loaded] .deckNo {
   border-color: var(--c-link-loaded);
   background: var(--c-link-loaded);
-  color: var(--c-black);
+  color: var(--coh-accent-ink);
 }
 /* CUE or PLAY: CUE is orange while sitting at the cue point; PLAY is green
    while playing. The slot stays, so MASTER and SYNC do not move. */

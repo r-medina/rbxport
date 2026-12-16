@@ -1,10 +1,15 @@
-import { StrictMode, Suspense, type ReactNode } from "react";
+import { StrictMode, Suspense, lazy, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/base.css";
+import { applyAppearanceToDocument } from "./store/useAppearance";
 import { Localization } from "./i18n";
+
+applyAppearanceToDocument();
 import { syncRekordboxBrowseAtStartup } from "./lib/rekordboxBrowse";
 import { initializeSentry } from "./lib/sentry";
 import * as Sentry from "@sentry/react";
+
+const App = lazy(() => import("./app/App").then(({ App: View }) => ({ default: View })));
 
 // Suppress the webview's Reload/Inspect menu in every app window. Leave
 // propagation intact so the app's context-menu handlers still receive it.
@@ -58,5 +63,5 @@ function secondaryWindow(): Promise<ReactNode> | null {
 // on that dynamic import would leave both sides waiting and the window blank.
 const view = secondaryWindow();
 const browse = preferences || sync || log ? Promise.resolve() : syncRekordboxBrowseAtStartup().catch(() => {});
-const mainWindow = view ?? import("./app/App").then(({ App }) => <App />);
+const mainWindow = view ?? Promise.resolve(<App />);
 void Promise.all([mainWindow, browse]).then(([element]) => mount(element));

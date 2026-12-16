@@ -11,10 +11,11 @@ import { getBackend } from "@/ipc/client";
 import type { RowCue } from "@/ipc/types";
 import {
   drawPreviewMemoryCues, drawPreviewCues, previewClickMs, renderPreview, waveformKindOf, WaveformCache,
-  type RenderedWaveform, type WavePalette,
+  type RenderedWaveform, type WavePalette, type WaveThemeSelection,
 } from "@/canvas";
 import { useTranslation } from "@/i18n";
 import { hotCueColour } from "@/lib/hotCueColours";
+import { useAppearance } from "@/store/useAppearance";
 import { usePreferences } from "@/store/usePreferences";
 import { previewPositionMs, startPreview, stopPreview, usePreview } from "@/store/usePreview";
 import styles from "./TrackTable.module.css";
@@ -117,6 +118,7 @@ async function load(
   dpr: number,
   palette: WavePalette,
   half: boolean,
+  waveTheme: WaveThemeSelection,
 ): Promise<RenderedWaveform | null> {
   const existing = inFlight.get(key);
   if (existing) return existing.promise;
@@ -130,7 +132,7 @@ async function load(
       if (request.retired) return null;
       const data = await backend.trackWaveform(trackId, waveformKindOf(palette, false));
       if (request.retired || data.length === 0) return null;
-      const rendered = await renderPreview(data, width, height, dpr, palette, half);
+      const rendered = await renderPreview(data, width, height, dpr, palette, half, waveTheme);
       if (request.retired) {
         if (rendered && "close" in rendered.bitmap) rendered.bitmap.close();
         return null;
@@ -191,12 +193,14 @@ export const WaveformPreview = memo(function WaveformPreview({
   // Full/Preview Waveform switches the row between half and full, as it does
   // in rekordbox.
   const { waveformColor: palette, hotCueColor, overviewWaveform } = usePreferences().view;
+  const { threeBandTheme, rgbTheme, waveShape } = useAppearance();
   const half = overviewWaveform !== "full";
 
   useEffect(() => {
     let cancelled = false;
     const dpr = window.devicePixelRatio || 1;
-    const key = `${startupCache ? "startup" : "live"}:${palette}:${half ? "half" : "full"}:${WaveformCache.key(trackId, width, height, dpr)}`;
+    const themeKey = palette === "rgb" ? rgbTheme : palette === "3band" ? threeBandTheme : "mono";
+    const key = `${startupCache ? "startup" : "live"}:${palette}:${themeKey}:${waveShape}:${half ? "half" : "full"}:${WaveformCache.key(trackId, width, height, dpr)}`;
 
     const deviceMarkers = Boolean(device && !startupCache && durationSec > 0 && (hotCues.length || memoryCues?.length));
     const paint = (entry: { bitmap: CanvasImageSource } | null) => {
@@ -229,7 +233,11 @@ export const WaveformPreview = memo(function WaveformPreview({
       }
       // A row a flick goes past unmounts before making a request.
       timer = window.setTimeout(() => {
-        void load(trackId, key, width, height, dpr, palette, half).then((rendered) => {
+        void load(trackId, key, width, height, dpr, palette, half, {
+          threeBand: threeBandTheme,
+          rgb: rgbTheme,
+          shape: waveShape,
+        }).then((rendered) => {
           if (current !== revision) return;
           paint(rendered);
         });
@@ -249,7 +257,7 @@ export const WaveformPreview = memo(function WaveformPreview({
       listeners.delete(refresh);
       if (listeners.size === 0) visibleRows.delete(trackId);
     };
-  }, [trackId, width, height, hotCues, memoryCues, memoryCueColours, durationSec, palette, half, hotCueColor, startupCache, device]);
+  }, [trackId, width, height, hotCues, memoryCues, memoryCueColours, durationSec, palette, threeBandTheme, rgbTheme, waveShape, half, hotCueColor, startupCache, device]);
 
   const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
   return (

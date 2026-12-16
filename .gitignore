@@ -58,5 +58,6 @@ e2e/**/__screenshots__/**/*-actual.png
 test-results/
 playwright-report/
 __pycache__/
+public/fonts/local/
 
 desktop-test-results/

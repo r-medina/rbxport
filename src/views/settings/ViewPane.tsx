@@ -5,9 +5,19 @@
  * Color's Appearance is drawn greyed on Dark: the light theme is not built,
  * and a radio that cannot be chosen still says the choice exists.
  */
+import { RGB_WAVE_THEMES, THREE_BAND_THEMES, WAVE_SHAPES } from "@/canvas";
 import { getBackend } from "@/ipc/client";
 import { BROWSE_ICON_SIZES, BROWSE_SCALE_STEPS } from "@/lib/preferences";
 import { LANGUAGE_CHOICES, useTranslation } from "@/i18n";
+import {
+  UI_FONTS,
+  setAppearanceMode,
+  setRgbTheme,
+  setThreeBandTheme,
+  setUiFont,
+  setWaveShape,
+  useAppearance,
+} from "@/store/useAppearance";
 import { usePreferencesContext } from "@/store/usePreferences";
 import styles from "./Preferences.module.css";
 import {
@@ -39,6 +49,7 @@ async function resetPlayedTracks(t: (text: string) => string): Promise<void> {
 export function ViewPane({ tab, onResetColumns, onResetLayout }: ViewPaneProps) {
   const t = useTranslation();
   const { preferences, update } = usePreferencesContext();
+  const appearance = useAppearance();
   const view = preferences.view;
   const set = (patch: Partial<typeof view>) => update("view", patch);
 
@@ -48,13 +59,19 @@ export function ViewPane({ tab, onResetColumns, onResetLayout }: ViewPaneProps) 
         <Section title="Appearance">
           <Radios
             label="Appearance"
-            dim
-            value="dark"
+            value={appearance.mode}
             choices={[
               { value: "dark", label: "Dark" },
               { value: "light", label: "Light" },
             ]}
-            onChange={() => {}}
+            onChange={(mode) => setAppearanceMode(mode)}
+          />
+          <Sub>UI font</Sub>
+          <Select
+            label="UI font"
+            value={appearance.uiFont}
+            choices={UI_FONTS.map((item) => ({ value: item.id, label: item.label }))}
+            onChange={(uiFont) => setUiFont(uiFont)}
           />
         </Section>
         <Section title="Waveform color">
@@ -70,6 +87,27 @@ export function ViewPane({ tab, onResetColumns, onResetLayout }: ViewPaneProps) 
               { value: "3band", label: "3Band" },
             ]}
             onChange={(waveformColor) => set({ waveformColor })}
+          />
+          <Sub>3Band theme</Sub>
+          <Select
+            label="3Band theme"
+            value={appearance.threeBandTheme}
+            choices={THREE_BAND_THEMES.map((item) => ({ value: item.id, label: item.label }))}
+            onChange={(threeBandTheme) => setThreeBandTheme(threeBandTheme)}
+          />
+          <Sub>RGB theme</Sub>
+          <Select
+            label="RGB theme"
+            value={appearance.rgbTheme}
+            choices={RGB_WAVE_THEMES.map((item) => ({ value: item.id, label: item.label }))}
+            onChange={(rgbTheme) => setRgbTheme(rgbTheme)}
+          />
+          <Sub>RGB preview shape</Sub>
+          <Select
+            label="RGB preview shape"
+            value={appearance.waveShape}
+            choices={WAVE_SHAPES.map((item) => ({ value: item.id, label: item.label }))}
+            onChange={(waveShape) => setWaveShape(waveShape)}
           />
         </Section>
         <Section title="HOT CUE color">

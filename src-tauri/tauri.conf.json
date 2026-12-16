@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "pnpm dev:web",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/vite build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -40,11 +40,11 @@
       "deb"
     ],
     "icon": [
-      "icons/32x32.png",
-      "icons/128x128.png",
-      "icons/128x128@2x.png",
-      "icons/icon.icns",
-      "icons/icon.ico"
+      "icons/custom/32x32.png",
+      "icons/custom/128x128.png",
+      "icons/custom/128x128@2x.png",
+      "icons/custom/icon.icns",
+      "icons/custom/icon.ico"
     ],
     "category": "Music",
     "shortDescription": "DJ library and USB export manager",
@@ -66,14 +66,12 @@
     "resources": {
       "windows/install-update-task.ps1": "install-update-task.ps1"
     },
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": false
   },
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM1NzM4N0E0RTUwMEE2RTMKUldUanBnRGxwSWR6eFgyT1A3NTV0SHRMU0JDVkpEeTY0MHhHc0x4RUpxNnNBQmdBZVpmUzJueVkK",
-      "endpoints": [
-        "https://download.rbxport.com/latest.json"
-      ],
+      "endpoints": [],
       "windows": {
         "installMode": "quiet"
       }
