@@ -45,6 +45,7 @@ import {
   cuesFor,
   detailSpan,
   dragSeconds,
+  overviewSeconds,
   JUMP_SIZE_ID,
   type JumpSize,
   jumpSizeById,
@@ -600,9 +601,9 @@ const JUMPS = [
 
 /**
  * What the waveform leaves clear at the top and bottom of its band: the
- * Read the detail insets once. The single deck centres the waveform between
- * the beat-marker heads. The paired decks use the original insets so their
- * mirrored waveforms still meet at the same baseline.
+ * single deck centres the waveform between the beat-marker heads, while
+ * paired decks use `--s-wave-inset-dual-bottom` so the two mirrored
+ * waveforms meet cleanly at the center seam.
  */
 type WaveInset = { top: number; bottom: number };
 let waveInsets: { single: WaveInset; dual: WaveInset } | null = null;
@@ -615,9 +616,10 @@ function waveInsetOf(dual: boolean): WaveInset {
   };
   const top = read("--s-wave-inset-top", 20);
   const bottom = read("--s-wave-inset-bottom", 16);
+  const dualBottom = read("--s-wave-inset-dual-bottom", 1);
   const markerInsetDifference = read("--s-beat-marker-top", 18) - read("--s-beat-marker-bottom", 1);
   const shift = (markerInsetDifference - (top - bottom)) / 2;
-  waveInsets = { single: { top: top + shift, bottom: bottom - shift }, dual: { top, bottom } };
+  waveInsets = { single: { top: top + shift, bottom: bottom - shift }, dual: { top, bottom: dualBottom } };
   return dual ? waveInsets.dual : waveInsets.single;
 }
 
@@ -1958,13 +1960,17 @@ export const Player = memo(function Player({
     const box = press.currentTarget.getBoundingClientRect();
     if (box.width <= 0) return false;
     playback.scrubBegin();
-    playback.scrubTo(((press.clientX - box.left) / box.width) * total);
+    playback.scrubTo(overviewSeconds(press.clientX, box.left, box.width, total));
   };
 
   const dragOverview = (press: Press) => {
     const box = press.currentTarget.getBoundingClientRect();
     if (box.width <= 0) return;
-    playback.scrubTo(((press.clientX - box.left) / box.width) * total);
+    playback.scrubTo(overviewSeconds(press.clientX, box.left, box.width, total));
+  };
+
+  const endOverviewDrag = () => {
+    playback.scrubEnd(phaseLocked && playback.playing ? (at) => Math.max(0, inPhase(at)) : undefined);
   };
 
   /**
@@ -2017,7 +2023,7 @@ export const Player = memo(function Player({
 
   // Presses, not bare pointer events: see `usePress` for the press WebKit
   // starts with no `pointerdown`.
-  const overviewPress = usePress({ down: scrubOverview, move: dragOverview, up: endDrag });
+  const overviewPress = usePress({ down: scrubOverview, move: dragOverview, up: endOverviewDrag });
   const detailPress = usePress({ down: startDrag, move: dragDetail, up: endDrag });
 
   // A beat's length, for phrases whose time the grid did not resolve.

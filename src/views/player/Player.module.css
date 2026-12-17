@@ -319,6 +319,36 @@
 }
 .player[data-flipped] .bars { top: auto; bottom: 4px; }
 
+/* In 2-player view, both decks' waveforms and beat grids meet cleanly at the
+   center seam across a 1px divider, with inward seam arrowheads hidden. */
+.player[data-dual]:not([data-flipped]) .detail {
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--coh-border-subtle);
+}
+.player[data-dual]:not([data-flipped]) .beat,
+.player[data-dual]:not([data-flipped]) .downbeat {
+  bottom: var(--s-beat-marker-dual-bottom);
+}
+.player[data-dual]:not([data-flipped]) .beat::after,
+.player[data-dual]:not([data-flipped]) .downbeat::after {
+  display: none;
+}
+.player[data-dual]:not([data-flipped]) .cutMark {
+  bottom: var(--s-beat-marker-dual-bottom);
+}
+.player[data-dual][data-flipped] .beat,
+.player[data-dual][data-flipped] .downbeat {
+  top: var(--s-beat-marker-dual-bottom);
+}
+.player[data-dual][data-flipped] .beat::before,
+.player[data-dual][data-flipped] .downbeat::before {
+  display: none;
+}
+.player[data-dual][data-flipped] .cutMark {
+  top: var(--s-beat-marker-dual-bottom);
+  bottom: var(--s-beat-marker-top);
+}
+
 .main {
   position: relative;
   display: grid;

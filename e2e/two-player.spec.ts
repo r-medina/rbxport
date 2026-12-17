@@ -71,9 +71,9 @@ async function paintedRows(canvas: Locator): Promise<{ first: number; last: numb
 test("both loaded PWV7 waveforms keep painted bounds after deck B flips", async ({ page }) => {
   const { a, b } = await twoPlayer(page, "", [3, 4]);
   const top = await token(page, "--s-wave-inset-top");
-  const bottom = await token(page, "--s-wave-inset-bottom");
+  const bottom = await token(page, "--s-wave-inset-dual-bottom");
   expect(top).toBe(20);
-  expect(bottom).toBe(16);
+  expect(bottom).toBe(1);
 
   for (const [deck, flipped] of [[a, false], [b, true]] as const) {
     const detail = deck.getByTestId("player-detail");
@@ -109,7 +109,7 @@ test("close-zoom PCM respects the waveform band on both decks", async ({ page })
   });
   const { a, b } = await twoPlayer(page, "", [3, 4]);
   const top = await token(page, "--s-wave-inset-top");
-  const bottom = await token(page, "--s-wave-inset-bottom");
+  const bottom = await token(page, "--s-wave-inset-dual-bottom");
   for (const deck of [a, b]) {
     const detail = deck.getByTestId("player-detail");
     await expect(detail).toHaveAttribute("data-pcm");

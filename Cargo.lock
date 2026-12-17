@@ -4242,6 +4242,7 @@ dependencies = [
  "fs2",
  "icu_collator",
  "icu_locale_core",
+ "image",
  "libc",
  "lofty",
  "midir",

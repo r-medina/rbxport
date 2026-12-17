@@ -76,4 +76,9 @@ describe("the detail's cue lane", () => {
     expect(token("--c-playhead-armed").toUpperCase()).toBe("#FF0000");
     expect(token("--c-playhead").toUpperCase()).toBe("#E0E0E0");
   });
+
+  it("tightens the 2-player center seam without altering single-player insets", () => {
+    expect(px("--s-wave-inset-dual-bottom")).toBeLessThanOrEqual(2);
+    expect(px("--s-beat-marker-dual-bottom")).toBe(0);
+  });
 });

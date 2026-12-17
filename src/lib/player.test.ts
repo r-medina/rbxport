@@ -14,6 +14,7 @@ import {
   beatsIn,
   detailSpan,
   dragSeconds,
+  overviewSeconds,
   headPercent,
   JUMP_SIZES,
   JUMP_SIZE_ID,
@@ -1318,5 +1319,25 @@ describe("sameLoopRange", () => {
     const memoryLoop = { inSeconds: 10, outSeconds: 10 + (4 * 60) / 136 };
     expect(sameLoopRange(beatLoop, memoryLoop)).toBe(false);
     expect(sameLoopRange(beatLoop, { ...beatLoop, inSeconds: 10.01 })).toBe(false);
+  });
+});
+
+describe("overviewSeconds", () => {
+  it("maps pointer X across [left, left + width] to [0, total]", () => {
+    expect(overviewSeconds(100, 100, 200, 180)).toBe(0);
+    expect(overviewSeconds(200, 100, 200, 180)).toBe(90);
+    expect(overviewSeconds(300, 100, 200, 180)).toBe(180);
+  });
+
+  it("clamps overshoots past either edge so the overview never enters pre-roll", () => {
+    expect(overviewSeconds(50, 100, 200, 180)).toBe(0);
+    expect(overviewSeconds(350, 100, 200, 180)).toBe(180);
+  });
+
+  it("returns 0 when width, total, or coordinates are invalid", () => {
+    expect(overviewSeconds(150, 100, 0, 180)).toBe(0);
+    expect(overviewSeconds(150, 100, 200, 0)).toBe(0);
+    expect(overviewSeconds(Number.NaN, 100, 200, 180)).toBe(0);
+    expect(overviewSeconds(150, Number.NaN, 200, 180)).toBe(0);
   });
 });

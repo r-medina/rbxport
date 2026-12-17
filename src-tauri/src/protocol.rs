@@ -58,67 +58,95 @@ pub fn handle(state: &Arc<AppState>, request: &Request<Vec<u8>>) -> Response<Vec
         return status(StatusCode::BAD_REQUEST);
     };
     let track_id = decoded.as_str();
+    match lookup_artwork(state, track_id) {
+        Ok(ArtworkData::File { content_type, bytes }) => Response::builder()
+            .status(StatusCode::OK)
+            .header("Content-Type", content_type)
+            .header("Access-Control-Allow-Origin", "*")
+            // Artwork for a given track never changes without the library
+            // reloading, and the frontend re-requests with a new generation then.
+            .header("Cache-Control", "max-age=31536000, immutable")
+            .body(bytes)
+            .unwrap_or_else(|_| status(StatusCode::INTERNAL_SERVER_ERROR)),
+        Ok(ArtworkData::Cached(bytes)) => image_response(bytes),
+        Err(code) => status(code),
+    }
+}
+
+enum ArtworkData {
+    File {
+        content_type: &'static str,
+        bytes: Vec<u8>,
+    },
+    Cached(Vec<u8>),
+}
+
+/// Reads the raw artwork bytes for `track_id` using the same path-safety and
+/// size checks as `rbl://artwork/<id>`.
+pub(crate) fn artwork_bytes(state: &AppState, track_id: &str) -> Option<Vec<u8>> {
+    match lookup_artwork(state, track_id) {
+        Ok(ArtworkData::File { bytes, .. } | ArtworkData::Cached(bytes)) => Some(bytes),
+        Err(_) => None,
+    }
+}
+
+fn lookup_artwork(state: &AppState, track_id: &str) -> Result<ArtworkData, StatusCode> {
     if track_id.is_empty() {
-        return status(StatusCode::BAD_REQUEST);
+        return Err(StatusCode::BAD_REQUEST);
     }
 
     // A stick's track: its artwork is the one the stick's library names, on
     // the stick (#319). Only an id the Devices tree has listed resolves, so
     // the page still cannot name a file of its own choosing.
     if let Some(assets) = state.device_assets(track_id) {
-        return assets.artwork_file().map_or_else(|| status(StatusCode::NOT_FOUND), |path| file_response(&path));
+        let path = assets.artwork_file().ok_or(StatusCode::NOT_FOUND)?;
+        return read_artwork_file(&path);
     }
 
     let Ok(library) = state.library() else {
         // The last visible screen survives a cold start. Its files are
         // trusted app-owned copies keyed only by numeric id, never paths.
         return crate::screen_cache::cached_artwork(track_id)
-            .map_or_else(|| status(StatusCode::SERVICE_UNAVAILABLE), image_response);
+            .map(ArtworkData::Cached)
+            .ok_or(StatusCode::SERVICE_UNAVAILABLE);
     };
 
-    let Some(relative) = library.artwork_path_of(track_id) else {
-        return status(StatusCode::NOT_FOUND);
-    };
-    if relative.is_empty() {
-        return status(StatusCode::NOT_FOUND);
-    }
+    let relative = library
+        .artwork_path_of(track_id)
+        .filter(|value| !value.is_empty())
+        .ok_or(StatusCode::NOT_FOUND)?;
 
     let share = state.share_root();
     let Some(path) = resolve_under(&share, relative) else {
         tracing::warn!(%relative, "artwork path escapes the share root; refused");
-        return status(StatusCode::FORBIDDEN);
+        return Err(StatusCode::FORBIDDEN);
     };
-    file_response(&path)
+    read_artwork_file(&path)
 }
 
 /// The image at `path`, already checked to sit where it may be read from.
-fn file_response(path: &Path) -> Response<Vec<u8>> {
+fn read_artwork_file(path: &Path) -> Result<ArtworkData, StatusCode> {
     match std::fs::metadata(path) {
-        Ok(meta) if !meta.is_file() => return status(StatusCode::NOT_FOUND),
-        Ok(meta) if meta.len() > MAX_BYTES => return status(StatusCode::PAYLOAD_TOO_LARGE),
+        Ok(meta) if !meta.is_file() => return Err(StatusCode::NOT_FOUND),
+        Ok(meta) if meta.len() > MAX_BYTES => return Err(StatusCode::PAYLOAD_TOO_LARGE),
         Ok(_) => {}
         Err(error) => {
             note_unreadable(path, &error);
-            return status(StatusCode::NOT_FOUND);
+            return Err(StatusCode::NOT_FOUND);
         }
     }
     let bytes = match std::fs::read(path) {
         Ok(bytes) => bytes,
         Err(error) => {
             note_unreadable(path, &error);
-            return status(StatusCode::NOT_FOUND);
+            return Err(StatusCode::NOT_FOUND);
         }
     };
 
-    Response::builder()
-        .status(StatusCode::OK)
-        .header("Content-Type", content_type(path))
-        .header("Access-Control-Allow-Origin", "*")
-        // Artwork for a given track never changes without the library
-        // reloading, and the frontend re-requests with a new generation then.
-        .header("Cache-Control", "max-age=31536000, immutable")
-        .body(bytes)
-        .unwrap_or_else(|_| status(StatusCode::INTERNAL_SERVER_ERROR))
+    Ok(ArtworkData::File {
+        content_type: content_type(path),
+        bytes,
+    })
 }
 
 /// The track id in `/artwork/<id>`, or `None` for a path that asks for

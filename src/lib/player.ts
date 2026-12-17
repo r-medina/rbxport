@@ -300,6 +300,27 @@ export function dragSeconds(
 }
 
 /**
+ * Map a pointer X coordinate on the overview scrubber to a track time in
+ * `[0, total]`. Unlike detail-waveform dragging, clicking or dragging to
+ * the overview's left edge lands at the start of the file rather than
+ * pulling into negative pre-roll silence.
+ */
+export function overviewSeconds(clientX: number, left: number, width: number, total: number): number {
+  if (
+    width <= 0
+    || total <= 0
+    || !Number.isFinite(clientX)
+    || !Number.isFinite(left)
+    || !Number.isFinite(width)
+    || !Number.isFinite(total)
+  ) {
+    return 0;
+  }
+  const fraction = Math.min(Math.max((clientX - left) / width, 0), 1);
+  return fraction * total;
+}
+
+/**
  * `-05:38.1` — time remaining, tenths in a smaller face.
  *
  * Minutes are padded to two digits, as rekordbox prints them everywhere in the
